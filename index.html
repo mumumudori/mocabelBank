@@ -675,12 +675,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // =========================================================================
-    // ★ ここに新しく作成した Firebase Realtime Database の URL を貼り付けてください
-    // 例: "https://mocabell-bank-default-rtdb.firebaseio.com/"
-    // =========================================================================
-    const FIREBASE_URL = "https://YOUR-NEW-PROJECT-default-rtdb.firebaseio.com/";
-
+    const FIREBASE_URL = "https://mocabell-bank-default-rtdb.asia-southeast1.firebasedatabase.app/";
     const DB_ENDPOINT = FIREBASE_URL.replace(/\/$/, "") + "/mocabell_bank.json";
 
     let appData = {
@@ -707,11 +702,6 @@
     }
 
     async function loadFromFirebase(silent = false) {
-      if (FIREBASE_URL.includes("YOUR-NEW-PROJECT")) {
-        setSyncStatus("error", "DB未設定");
-        renderAll();
-        return;
-      }
       try {
         const res = await fetch(DB_ENDPOINT);
         if (!res.ok) throw new Error("Fetch failed");
@@ -733,10 +723,6 @@
     }
 
     async function saveToFirebase() {
-      if (FIREBASE_URL.includes("YOUR-NEW-PROJECT")) {
-        showToast("⚠️ index.html内のFIREBASE_URLを設定してください");
-        return false;
-      }
       isSyncing = true;
       try {
         const res = await fetch(DB_ENDPOINT, {
