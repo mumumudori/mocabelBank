@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mocaベルバンク | リスナー専用コイン銀行</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-pink: #fff5f8;
+      --bg-pink-sub: #ffe8ef;
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --primary: #ff7aa2;
+      --primary-dark: #e85a86;
+      --primary-light: #ffd6e3;
+      --accent-mint: #5ec2a6;
+      --text-main: #5c434a;
+      --text-sub: #8f727a;
+      --border-pink: #f8c6d6;
+      --shadow: 0 8px 24px rgba(255, 122, 162, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Zen Maru Gothic', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-pink);
+      background-image:
+        radial-gradient(#ffd1e0 1.5px, transparent 1.5px),
+        radial-gradient(#ffe3ec 1.5px, var(--bg-pink) 1.5px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+      color: var(--text-main);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      padding-bottom: 64px;
+    }
+
+    /* 背景に散りばめる可愛い動物イラスト */
+    .bg-animals {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .animal-deco {
+      position: absolute;
+      opacity: 0.24;
+      animation: floatAnimal 6.5s ease-in-out infinite;
+    }
+    .animal-deco.d1 { top: 4%; left: 3%; width: 72px; animation-delay: 0s; }
+    .animal-deco.d2 { top: 10%; right: 4%; width: 78px; animation-delay: 1.2s; }
+    .animal-deco.d3 { top: 38%; left: 2%; width: 66px; animation-delay: 2.4s; }
+    .animal-deco.d4 { top: 45%; right: 3%; width: 70px; animation-delay: 0.8s; }
+    .animal-deco.d5 { bottom: 12%; left: 4%; width: 76px; animation-delay: 1.8s; }
+    .animal-deco.d6 { bottom: 8%; right: 4%; width: 74px; animation-delay: 3s; }
+    .animal-deco.p1 { top: 24%; left: 8%; width: 32px; opacity: 0.18; }
+    .animal-deco.p2 { top: 68%; right: 8%; width: 36px; opacity: 0.18; }
+    .animal-deco.p3 { bottom: 26%; left: 9%; width: 30px; opacity: 0.18; }
+
+    @keyframes floatAnimal {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-7px) rotate(3deg); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    /* ヘッダー */
+    header {
+      background: linear-gradient(135deg, #ffffff 0%, #fff0f5 100%);
+      border: 2px solid var(--border-pink);
+      border-radius: 24px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 52px;
+      height: 52px;
+      background: #ffe3ec;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--primary);
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      letter-spacing: 0.03em;
+    }
+
+    .brand-title p {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1.5px solid var(--border-pink);
+      color: var(--text-sub);
+    }
+    .sync-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ccc;
+    }
+    .sync-dot.online {
+      background: #4cd964;
+      box-shadow: 0 0 8px #4cd964;
+    }
+    .sync-dot.error {
+      background: #ff4d6d;
+    }
+
+    /* タブナビゲーション */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 13px 10px;
+      border-radius: 18px;
+      border: 2px solid var(--border-pink);
+      background: #fff;
+      color: var(--text-sub);
+      font-size: 0.98rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(255, 122, 162, 0.08);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      border-color: var(--primary-dark);
+      box-shadow: 0 6px 16px rgba(232, 90, 134, 0.28);
+    }
+
+    /* カード共通 */
+    .card {
+      background: var(--card-bg);
+      border: 2px solid var(--border-pink);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed var(--primary-light);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* フォーム要素 */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--border-pink);
+      background: #fff;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 700;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      box-shadow: 0 5px 14px rgba(232, 90, 134, 0.28);
+    }
+
+    .btn-mint {
+      background: linear-gradient(135deg, #6ed4b8 0%, #4cb396 100%);
+      color: #fff;
+      box-shadow: 0 5px 14px rgba(76, 179, 150, 0.25);
+    }
+
+    .btn-outline {
+      background: #fff;
+      border: 2px solid var(--border-pink);
+      color: var(--text-main);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      border-radius: 12px;
+      width: auto;
+    }
+
+    .btn-danger {
+      background: #ff6b8b;
+      color: #fff;
+    }
+
+    /* リスナー残高表示カード */
+    .balance-box {
+      background: linear-gradient(135deg, #fff0f5 0%, #ffe3ec 100%);
+      border: 2px solid var(--primary);
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .balance-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .balance-amount {
+      font-size: 2.3rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      margin: 4px 0;
+      letter-spacing: 0.02em;
+    }
+
+    .balance-unit {
+      font-size: 1rem;
+      font-weight: 900;
+      margin-left: 4px;
+    }
+
+    /* 申請リスト・履歴 */
+    .list-item {
+      background: #fff9fb;
+      border: 1.5px solid var(--border-pink);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 900;
+    }
+    .badge-add { background: #dff7ef; color: #2b8a6e; }
+    .badge-use { background: #ffe3ec; color: #d6336c; }
+    .badge-pending { background: #fff3cd; color: #b58105; }
+    .badge-approved { background: #e2f5ea; color: #2b8a6e; }
+    .badge-rejected { background: #f1f3f5; color: #868e96; }
+
+    .user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      background: #fff;
+      border: 1.5px solid var(--border-pink);
+      border-radius: 15px;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #5c434a;
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      z-index: 999;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+
+    .note-box {
+      background: #fff9fb;
+      border: 1.5px dashed var(--primary);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+
+    @media (max-width: 520px) {
+      .row-2 { grid-template-columns: 1fr; }
+      .brand-title h1 { font-size: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 背景の可愛い動物SVGイラスト -->
+  <div class="bg-animals" aria-hidden="true">
+    <!-- 猫 -->
+    <svg class="animal-deco d1" viewBox="0 0 100 100">
+      <path d="M22 42 L16 14 L40 28 Q50 25 60 28 L84 14 L78 42 Q88 55 82 72 Q74 88 50 88 Q26 88 18 72 Q12 55 22 42 Z" fill="#ffb6c1" stroke="#e85a86" stroke-width="4"/>
+      <circle cx="37" cy="54" r="4.5" fill="#5c434a"/>
+      <circle cx="63" cy="54" r="4.5" fill="#5c434a"/>
+      <ellipse cx="50" cy="63" rx="5" ry="3.5" fill="#ff7aa2"/>
+      <path d="M43 69 Q50 75 57 69" fill="none" stroke="#5c434a" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <!-- 犬 -->
+    <svg class="animal-deco d2" viewBox="0 0 100 100">
+      <ellipse cx="20" cy="52" rx="12" ry="22" transform="rotate(15 20 52)" fill="#f3c69f" stroke="#c98a5b" stroke-width="4"/>
+      <ellipse cx="80" cy="52" rx="12" ry="22" transform="rotate(-15 80 52)" fill="#f3c69f" stroke="#c98a5b" stroke-width="4"/>
+      <circle cx="50" cy="54" r="32" fill="#fff0dc" stroke="#c98a5b" stroke-width="4"/>
+      <circle cx="38" cy="50" r="4.5" fill="#5c434a"/>
+      <circle cx="62" cy="50" r="4.5" fill="#5c434a"/>
+      <ellipse cx="50" cy="60" rx="6" ry="4" fill="#5c434a"/>
+      <path d="M44 67 Q50 73 56 67" fill="none" stroke="#5c434a" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <!-- うさぎ -->
+    <svg class="animal-deco d3" viewBox="0 0 100 100">
+      <ellipse cx="36" cy="24" rx="9" ry="22" fill="#ffffff" stroke="#ff7aa2" stroke-width="4"/>
+      <ellipse cx="64" cy="24" rx="9" ry="22" fill="#ffffff" stroke="#ff7aa2" stroke-width="4"/>
+      <ellipse cx="36" cy="25" rx="4" ry="14" fill="#ffd6e3"/>
+      <ellipse cx="64" cy="25" rx="4" ry="14" fill="#ffd6e3"/>
+      <circle cx="50" cy="62" r="28" fill="#ffffff" stroke="#ff7aa2" stroke-width="4"/>
+      <circle cx="39" cy="58" r="4" fill="#5c434a"/>
+      <circle cx="61" cy="58" r="4" fill="#5c434a"/>
+      <path d="M46 66 L50 70 L54 66" fill="none" stroke="#ff7aa2" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <!-- くま -->
+    <svg class="animal-deco d4" viewBox="0 0 100 100">
+      <circle cx="26" cy="30" r="13" fill="#e6b89c" stroke="#b57c5c" stroke-width="4"/>
+      <circle cx="74" cy="30" r="13" fill="#e6b89c" stroke="#b57c5c" stroke-width="4"/>
+      <circle cx="50" cy="56" r="31" fill="#f5d0b5" stroke="#b57c5c" stroke-width="4"/>
+      <ellipse cx="50" cy="64" rx="13" ry="10" fill="#fff6ef"/>
+      <circle cx="38" cy="50" r="4" fill="#5c434a"/>
+      <circle cx="62" cy="50" r="4" fill="#5c434a"/>
+      <circle cx="50" cy="61" r="4" fill="#5c434a"/>
+    </svg>
+    <!-- 小鳥 -->
+    <svg class="animal-deco d5" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="56" rx="28" ry="24" fill="#fff3b0" stroke="#e0a93a" stroke-width="4"/>
+      <circle cx="40" cy="50" r="4" fill="#5c434a"/>
+      <circle cx="60" cy="50" r="4" fill="#5c434a"/>
+      <polygon points="45,57 55,57 50,64" fill="#ff8c42"/>
+      <path d="M46 32 Q50 22 54 32" fill="none" stroke="#e0a93a" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>
+    <!-- 子猫2 -->
+    <svg class="animal-deco d6" viewBox="0 0 100 100">
+      <path d="M24 44 L18 16 L42 30 Q50 28 58 30 L82 16 L76 44 Q86 58 80 74 Q72 88 50 88 Q28 88 20 74 Q14 58 24 44 Z" fill="#fff" stroke="#ff7aa2" stroke-width="4"/>
+      <circle cx="38" cy="55" r="4" fill="#5c434a"/>
+      <circle cx="62" cy="55" r="4" fill="#5c434a"/>
+      <circle cx="29" cy="63" r="5" fill="#ffb6c1" opacity="0.7"/>
+      <circle cx="71" cy="63" r="5" fill="#ffb6c1" opacity="0.7"/>
+      <path d="M45 64 Q50 69 55 64" fill="none" stroke="#5c434a" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <!-- 肉球スタンプ -->
+    <svg class="animal-deco p1" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="64" rx="20" ry="15" fill="#ff7aa2"/>
+      <circle cx="28" cy="42" r="8" fill="#ff7aa2"/>
+      <circle cx="43" cy="33" r="8" fill="#ff7aa2"/>
+      <circle cx="58" cy="33" r="8" fill="#ff7aa2"/>
+      <circle cx="72" cy="42" r="8" fill="#ff7aa2"/>
+    </svg>
+    <svg class="animal-deco p2" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="64" rx="20" ry="15" fill="#ff7aa2"/>
+      <circle cx="28" cy="42" r="8" fill="#ff7aa2"/>
+      <circle cx="43" cy="33" r="8" fill="#ff7aa2"/>
+      <circle cx="58" cy="33" r="8" fill="#ff7aa2"/>
+      <circle cx="72" cy="42" r="8" fill="#ff7aa2"/>
+    </svg>
+    <svg class="animal-deco p3" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="64" rx="20" ry="15" fill="#ff7aa2"/>
+      <circle cx="28" cy="42" r="8" fill="#ff7aa2"/>
+      <circle cx="43" cy="33" r="8" fill="#ff7aa2"/>
+      <circle cx="58" cy="33" r="8" fill="#ff7aa2"/>
+      <circle cx="72" cy="42" r="8" fill="#ff7aa2"/>
+    </svg>
+  </div>
+
+  <div class="container">
+    <!-- ヘッダー -->
+    <header>
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="34" height="34" viewBox="0 0 64 64">
+            <path d="M32 8 C20 8 14 18 14 30 L10 42 L54 42 L50 30 C50 18 44 8 32 8 Z" fill="#ffd166" stroke="#d9822b" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="32" cy="47" r="6" fill="#ff7aa2" stroke="#d9822b" stroke-width="3"/>
+            <circle cx="32" cy="6" r="4" fill="#ff7aa2"/>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <h1>mocaベルバンク</h1>
+          <p>みんなで貯めて使う♪ ふわふわコイン銀行</p>
+        </div>
+      </div>
+      <div class="sync-badge">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncText">接続確認中...</span>
+      </div>
+    </header>
+
+    <!-- モード切替タブ -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabListener" onclick="switchTab('listener')">🐾 リスナー画面</button>
+      <button type="button" class="tab-btn" id="tabStreamer" onclick="switchTab('streamer')">👑 配信者管理</button>
+    </div>
+
+    <!-- ==================== リスナー画面 ==================== -->
+    <div id="viewListener">
+      <!-- 残高照会カード -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🐱 マイ口座・mocaベル確認</div>
+        </div>
+        <div class="form-group">
+          <label for="listenerSelect">お名前を選択（または新規入力）</label>
+          <select id="listenerSelect" onchange="onSelectListener()">
+            <option value="">-- お名前を選んでください --</option>
+          </select>
+        </div>
+        <div class="form-group" id="newListenerNameGroup">
+          <label for="listenerNameInput">お名前（IRIAMのリスナー名）</label>
+          <input type="text" id="listenerNameInput" placeholder="例：もか太郎" oninput="updateListenerBalanceView()" />
+        </div>
+
+        <div class="balance-box">
+          <div class="balance-label" id="balanceOwnerLabel">現在の保有 mocaベル</div>
+          <div class="balance-amount"><span id="balanceValue">0</span><span class="balance-unit">mocaベル</span></div>
+        </div>
+      </div>
+
+      <!-- 増加・使用申請カード -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🐶 mocaベル 申請フォーム</div>
+        </div>
+
+        <div class="form-group">
+          <label for="reqType">申請の種類</label>
+          <select id="reqType">
+            <option value="add">➕ 増加申請（獲得・イベント報酬など）</option>
+            <option value="use">🎁 使用申請（特典交換・リクエストなど）</option>
+          </select>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label for="reqAmount">数量（mocaベル）</label>
+            <input type="number" id="reqAmount" min="1" placeholder="例：100" />
+          </div>
+          <div class="form-group">
+            <label for="reqMemo">理由・内容メモ</label>
+            <input type="text" id="reqMemo" placeholder="例：〇〇企画クリア、アイコン交換" />
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="submitRequest()">🐾 この内容で申請する</button>
+
+        <div class="note-box" style="margin-top: 14px;">
+          💡 <strong>ご利用案内：</strong><br>
+          ・申請を送ると配信者の管理画面に同期され、承認後に残高へ反映されます。<br>
+          ・リスナー操作では残高照会と増加・使用申請のみをご利用ください（JSON保存/復元や配信者管理は通常操作不要です）。
+        </div>
+      </div>
+
+      <!-- 申請履歴 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🐰 みんなの申請・履歴</div>
+        </div>
+        <div id="listenerHistoryList">
+          <p style="font-size:0.88rem; color:var(--text-sub); text-align:center;">履歴はまだありません</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 配信者管理画面 ==================== -->
+    <div id="viewStreamer" class="hidden">
+      <!-- パスワードロック画面 -->
+      <div class="card" id="streamerLockCard">
+        <div class="card-header">
+          <div class="card-title">🔒 配信者専用ロック</div>
+        </div>
+        <div class="form-group">
+          <label for="adminPassInput">管理パスワードを入力してください</label>
+          <input type="password" id="adminPassInput" placeholder="パスワードを入力" onkeydown="if(event.key==='Enter') unlockStreamer()" />
+        </div>
+        <button type="button" class="btn btn-primary" onclick="unlockStreamer()">🔓 ロックを解除する</button>
+        <p style="font-size:0.78rem; color:var(--text-sub); margin-top:10px;">
+          ※初期パスワードは <strong>1234</strong> に設定されています（解除後に変更できます）。
+        </p>
+      </div>
+
+      <!-- ロック解除後の管理コンテンツ -->
+      <div id="streamerAdminContent" class="hidden">
+        <!-- ロックして戻るボタン -->
+        <div style="margin-bottom: 14px;">
+          <button type="button" class="btn btn-outline" onclick="lockAndReturn()">🔒 ロックしてリスナー画面に戻る</button>
+        </div>
+
+        <!-- 承認待ちリスト -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔔 承認待ちの申請 (<span id="pendingCount">0</span>件)</div>
+          </div>
+          <div id="pendingList">
+            <p style="font-size:0.88rem; color:var(--text-sub); text-align:center;">現在承認待ちの申請はありません</p>
+          </div>
+        </div>
+
+        <!-- リスナー残高一覧＆直接調整 -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🐻 リスナー残高管理・直接付与</div>
+          </div>
+
+          <div class="row-2" style="margin-bottom: 10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>対象リスナー名</label>
+              <input type="text" id="directUserName" placeholder="リスナー名を入力" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>増減数（マイナスも可）</label>
+              <input type="number" id="directAmount" placeholder="例：500 または -100" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>調整メモ（任意）</label>
+            <input type="text" id="directMemo" placeholder="例：バッチ特典プレゼント" />
+          </div>
+          <button type="button" class="btn btn-mint" onclick="directAdjust()" style="margin-bottom: 16px;">✨ 残高を直接反映する</button>
+
+          <div id="streamerUserList"></div>
+        </div>
+
+        <!-- 設定・バックアップ -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚙️ パスワード変更・データバックアップ</div>
+          </div>
+          <div class="row-2" style="margin-bottom: 14px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>新しい管理パスワード</label>
+              <input type="text" id="newPassInput" placeholder="新しいパスワード" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button type="button" class="btn btn-outline" onclick="changePassword()">パスワード変更</button>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <button type="button" class="btn btn-outline" onclick="exportJSON()">💾 保存 (JSON)</button>
+            <label class="btn btn-outline" style="margin:0; cursor:pointer;">
+              📂 復元 (JSON)
+              <input type="file" accept=".json" class="hidden" onchange="importJSON(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // ★ ここに新しく作成した Firebase Realtime Database の URL を貼り付けてください
+    // 例: "https://mocabell-bank-default-rtdb.firebaseio.com/"
+    // =========================================================================
+    const FIREBASE_URL = "https://YOUR-NEW-PROJECT-default-rtdb.firebaseio.com/";
+
+    const DB_ENDPOINT = FIREBASE_URL.replace(/\/$/, "") + "/mocabell_bank.json";
+
+    let appData = {
+      password: "1234",
+      users: {},
+      requests: []
+    };
+
+    let isUnlocked = false;
+    let isSyncing = false;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncText");
+      dot.className = "sync-dot " + state;
+      label.textContent = text;
+    }
+
+    async function loadFromFirebase(silent = false) {
+      if (FIREBASE_URL.includes("YOUR-NEW-PROJECT")) {
+        setSyncStatus("error", "DB未設定");
+        renderAll();
+        return;
+      }
+      try {
+        const res = await fetch(DB_ENDPOINT);
+        if (!res.ok) throw new Error("Fetch failed");
+        const data = await res.json();
+        if (data) {
+          appData = {
+            password: data.password || "1234",
+            users: data.users || {},
+            requests: Array.isArray(data.requests) ? data.requests : []
+          };
+        }
+        setSyncStatus("online", "クラウド同期中");
+        renderAll();
+      } catch (err) {
+        console.error(err);
+        setSyncStatus("error", "接続エラー");
+        if (!silent) showToast("⚠️ データの読み込みに失敗しました");
+      }
+    }
+
+    async function saveToFirebase() {
+      if (FIREBASE_URL.includes("YOUR-NEW-PROJECT")) {
+        showToast("⚠️ index.html内のFIREBASE_URLを設定してください");
+        return false;
+      }
+      isSyncing = true;
+      try {
+        const res = await fetch(DB_ENDPOINT, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(appData)
+        });
+        if (!res.ok) throw new Error("Save failed");
+        setSyncStatus("online", "クラウド同期中");
+        isSyncing = false;
+        return true;
+      } catch (err) {
+        console.error(err);
+        setSyncStatus("error", "保存エラー");
+        showToast("⚠️ 保存に失敗しました");
+        isSyncing = false;
+        return false;
+      }
+    }
+
+    function switchTab(tab) {
+      document.getElementById("tabListener").classList.toggle("active", tab === "listener");
+      document.getElementById("tabStreamer").classList.toggle("active", tab === "streamer");
+      document.getElementById("viewListener").classList.toggle("hidden", tab !== "listener");
+      document.getElementById("viewStreamer").classList.toggle("hidden", tab !== "streamer");
+    }
+
+    function onSelectListener() {
+      const sel = document.getElementById("listenerSelect").value;
+      const input = document.getElementById("listenerNameInput");
+      if (sel) {
+        input.value = sel;
+      }
+      updateListenerBalanceView();
+    }
+
+    function updateListenerBalanceView() {
+      const name = document.getElementById("listenerNameInput").value.trim();
+      const bal = (name && appData.users[name] !== undefined) ? appData.users[name] : 0;
+      document.getElementById("balanceOwnerLabel").textContent = name
+        ? `${name} さんの保有 mocaベル`
+        : "現在の保有 mocaベル";
+      document.getElementById("balanceValue").textContent = bal.toLocaleString();
+    }
+
+    async function submitRequest() {
+      const name = document.getElementById("listenerNameInput").value.trim();
+      const type = document.getElementById("reqType").value;
+      const amount = parseInt(document.getElementById("reqAmount").value, 10);
+      const memo = document.getElementById("reqMemo").value.trim();
+
+      if (!name) return showToast("🐾 お名前を入力してください");
+      if (!amount || amount <= 0) return showToast("🐾 1以上の数量を入力してください");
+
+      await loadFromFirebase(true);
+
+      const currentBal = appData.users[name] || 0;
+      if (type === "use" && amount > currentBal) {
+        return showToast(`⚠️ 残高不足です（現在 ${currentBal.toLocaleString()} mocaベル）`);
+      }
+
+      const newReq = {
+        id: "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        user: name,
+        type: type,
+        amount: amount,
+        memo: memo || (type === "add" ? "増加申請" : "使用申請"),
+        status: "pending",
+        time: new Date().toLocaleString("ja-JP", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+      };
+
+      appData.requests.unshift(newReq);
+      if (appData.users[name] === undefined) {
+        appData.users[name] = 0;
+      }
+
+      if (await saveToFirebase()) {
+        document.getElementById("reqAmount").value = "";
+        document.getElementById("reqMemo").value = "";
+        renderAll();
+        showToast("🎉 申請を送信しました！承認をお待ちください");
+      }
+    }
+
+    function unlockStreamer() {
+      const pass = document.getElementById("adminPassInput").value;
+      if (pass === appData.password) {
+        isUnlocked = true;
+        document.getElementById("streamerLockCard").classList.add("hidden");
+        document.getElementById("streamerAdminContent").classList.remove("hidden");
+        renderAll();
+        showToast("👑 配信者管理モードを解除しました");
+      } else {
+        showToast("⚠️ パスワードが違います");
+      }
+    }
+
+    function lockAndReturn() {
+      isUnlocked = false;
+      document.getElementById("adminPassInput").value = "";
+      document.getElementById("streamerAdminContent").classList.add("hidden");
+      document.getElementById("streamerLockCard").classList.remove("hidden");
+      switchTab("listener");
+      showToast("🔒 管理画面をロックして戻りました");
+    }
+
+    async function handleRequest(id, action) {
+      await loadFromFirebase(true);
+      const req = appData.requests.find(r => r.id === id);
+      if (!req || req.status !== "pending") return;
+
+      if (action === "approved") {
+        const cur = appData.users[req.user] || 0;
+        if (req.type === "add") {
+          appData.users[req.user] = cur + req.amount;
+        } else {
+          if (cur < req.amount) {
+            return showToast("⚠️ 残高不足のため承認できません");
+          }
+          appData.users[req.user] = cur - req.amount;
+        }
+        req.status = "approved";
+      } else {
+        req.status = "rejected";
+      }
+
+      if (await saveToFirebase()) {
+        renderAll();
+        showToast(action === "approved" ? "✅ 承認して残高に反映しました" : "❌ 申請を却下しました");
+      }
+    }
+
+    async function directAdjust() {
+      const name = document.getElementById("directUserName").value.trim();
+      const amount = parseInt(document.getElementById("directAmount").value, 10);
+      const memo = document.getElementById("directMemo").value.trim();
+
+      if (!name) return showToast("🐾 対象リスナー名を入力してください");
+      if (!amount || amount === 0) return showToast("🐾 0以外の数値を入力してください");
+
+      await loadFromFirebase(true);
+      const cur = appData.users[name] || 0;
+      const next = Math.max(0, cur + amount);
+      appData.users[name] = next;
+
+      appData.requests.unshift({
+        id: "dir_" + Date.now(),
+        user: name,
+        type: amount > 0 ? "add" : "use",
+        amount: Math.abs(amount),
+        memo: memo || "配信者による直接調整",
+        status: "approved",
+        time: new Date().toLocaleString("ja-JP", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+      });
+
+      if (await saveToFirebase()) {
+        document.getElementById("directAmount").value = "";
+        document.getElementById("directMemo").value = "";
+        renderAll();
+        showToast(`✨ ${name} さんの残高を更新しました`);
+      }
+    }
+
+    async function deleteUser(name) {
+      if (!confirm(`「${name}」さんの口座データを削除しますか？`)) return;
+      await loadFromFirebase(true);
+      delete appData.users[name];
+      if (await saveToFirebase()) {
+        renderAll();
+        showToast(`🗑️ ${name} さんを削除しました`);
+      }
+    }
+
+    async function changePassword() {
+      const nextPass = document.getElementById("newPassInput").value.trim();
+      if (!nextPass) return showToast("新しいパスワードを入力してください");
+      appData.password = nextPass;
+      if (await saveToFirebase()) {
+        document.getElementById("newPassInput").value = "";
+        showToast("🔑 パスワードを変更しました");
+      }
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `mocabell_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("💾 バックアップファイルを保存しました");
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.users) throw new Error("Invalid format");
+          appData = {
+            password: parsed.password || appData.password,
+            users: parsed.users || {},
+            requests: Array.isArray(parsed.requests) ? parsed.requests : []
+          };
+          if (await saveToFirebase()) {
+            renderAll();
+            showToast("📂 データを復元しました");
+          }
+        } catch {
+          showToast("⚠️ ファイル形式が正しくありません");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function selectUserForDirect(name) {
+      document.getElementById("directUserName").value = name;
+      document.getElementById("directAmount").focus();
+      showToast(`🐻 ${name} さんを選択しました`);
+    }
+
+    function renderAll() {
+      const sel = document.getElementById("listenerSelect");
+      const currentInput = document.getElementById("listenerNameInput").value.trim();
+      const names = Object.keys(appData.users).sort();
+      sel.innerHTML = '<option value="">-- お名前を選んでください（新規は下に入力） --</option>' +
+        names.map(n => `<option value="${escapeHtml(n)}" ${n === currentInput ? "selected" : ""}>${escapeHtml(n)} (${appData.users[n].toLocaleString()} mocaベル)</option>`).join("");
+
+      updateListenerBalanceView();
+
+      const histEl = document.getElementById("listenerHistoryList");
+      const recent = appData.requests.slice(0, 20);
+      if (recent.length === 0) {
+        histEl.innerHTML = '<p style="font-size:0.88rem; color:var(--text-sub); text-align:center;">履歴はまだありません</p>';
+      } else {
+        histEl.innerHTML = recent.map(r => {
+          const typeBadge = r.type === "add"
+            ? '<span class="badge badge-add">➕ 増加</span>'
+            : '<span class="badge badge-use">🎁 使用</span>';
+          const statusBadge = r.status === "pending"
+            ? '<span class="badge badge-pending">承認待ち</span>'
+            : r.status === "approved"
+              ? '<span class="badge badge-approved">承認済</span>'
+              : '<span class="badge badge-rejected">却下</span>';
+          return `
+            <div class="list-item">
+              <div>
+                <div style="font-weight:900; font-size:0.95rem;">
+                  ${typeBadge} ${escapeHtml(r.user)} さん ： <strong>${r.amount.toLocaleString()} mocaベル</strong>
+                </div>
+                <div style="font-size:0.8rem; color:var(--text-sub); margin-top:3px;">
+                  ${escapeHtml(r.memo)} ・ ${escapeHtml(r.time || "")}
+                </div>
+              </div>
+              <div>${statusBadge}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      if (isUnlocked) {
+        const pendings = appData.requests.filter(r => r.status === "pending");
+        document.getElementById("pendingCount").textContent = pendings.length;
+        const pList = document.getElementById("pendingList");
+        if (pendings.length === 0) {
+          pList.innerHTML = '<p style="font-size:0.88rem; color:var(--text-sub); text-align:center;">現在承認待ちの申請はありません</p>';
+        } else {
+          pList.innerHTML = pendings.map(r => {
+            const typeBadge = r.type === "add"
+              ? '<span class="badge badge-add">➕ 増加</span>'
+              : '<span class="badge badge-use">🎁 使用</span>';
+            const safeId = escapeAttr(r.id);
+            return `
+              <div class="list-item">
+                <div>
+                  <div style="font-weight:900;">${typeBadge} ${escapeHtml(r.user)} ： ${r.amount.toLocaleString()} mocaベル</div>
+                  <div style="font-size:0.8rem; color:var(--text-sub); margin-top:2px;">${escapeHtml(r.memo)} (${escapeHtml(r.time || "")})</div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-mint btn-sm" data-req-id="${safeId}" data-action="approved" onclick="handleRequestFromBtn(this)">承認</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-req-id="${safeId}" data-action="rejected" onclick="handleRequestFromBtn(this)">却下</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        const uList = document.getElementById("streamerUserList");
+        if (names.length === 0) {
+          uList.innerHTML = '<p style="font-size:0.88rem; color:var(--text-sub); text-align:center;">登録リスナーはまだいません</p>';
+        } else {
+          uList.innerHTML = names.map(n => `
+            <div class="user-row">
+              <div>
+                <strong>${escapeHtml(n)}</strong>
+                <span style="margin-left:8px; color:var(--primary-dark); font-weight:900;">${appData.users[n].toLocaleString()} mocaベル</span>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-outline btn-sm" data-user="${escapeAttr(n)}" onclick="selectUserFromBtn(this)">選択</button>
+                <button type="button" class="btn btn-danger btn-sm" data-user="${escapeAttr(n)}" onclick="deleteUserFromBtn(this)">削除</button>
+              </div>
+            </div>
+          `).join("");
+        }
+      }
+    }
+
+    function handleRequestFromBtn(btn) {
+      handleRequest(btn.dataset.reqId, btn.dataset.action);
+    }
+
+    function selectUserFromBtn(btn) {
+      selectUserForDirect(btn.dataset.user);
+    }
+
+    function deleteUserFromBtn(btn) {
+      deleteUser(btn.dataset.user);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    loadFromFirebase();
+    setInterval(() => {
+      if (!isSyncing) loadFromFirebase(true);
+    }, 10000);
+  </script>
+</body>
+</html>
